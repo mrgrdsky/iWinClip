@@ -75,7 +75,7 @@ Prefer a script to an app? [`server.py`](server.py) does the same with Python's 
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-It adds a firewall rule (one UAC prompt), starts at login, and prints the URL and token. `uninstall.ps1` removes it. Build the shortcut by hand with that URL and token, or put them in an `iWinClip.json` file as described in [docs/shortcut.md](docs/shortcut.md).
+It adds a firewall rule (one UAC prompt), starts at login, and prints the URL and token. `uninstall.ps1` removes it. Build the shortcut by hand with that URL and token, or put them in an `iWinClip.txt` file (`{"u":"<URL>","t":"<token>"}`) as described in [docs/shortcut.md](docs/shortcut.md).
 
 ## Building from source
 

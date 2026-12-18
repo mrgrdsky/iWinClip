@@ -64,7 +64,7 @@
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-Скрипт додасть правило брандмауера (один запит UAC), автозапуск і покаже URL та токен. `uninstall.ps1` усе прибирає. Команду можна зібрати вручну з цими URL і токеном або покласти їх у файл `iWinClip.json`, як описано в [docs/shortcut.uk.md](docs/shortcut.uk.md).
+Скрипт додасть правило брандмауера (один запит UAC), автозапуск і покаже URL та токен. `uninstall.ps1` усе прибирає. Команду можна зібрати вручну з цими URL і токеном або покласти їх у файл `iWinClip.txt` (`{"u":"<URL>","t":"<токен>"}`), як описано в [docs/shortcut.uk.md](docs/shortcut.uk.md).
 
 ## Збирання з коду
 
