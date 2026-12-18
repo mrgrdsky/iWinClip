@@ -41,8 +41,8 @@
                     HorizontalAlignment="Center" Visibility="Collapsed">
                 <StackPanel Orientation="Horizontal">
                     <RadioButton x:Name="AddSegment" Style="{StaticResource Segment}" GroupName="qr"/>
-                    <RadioButton x:Name="GetSegment" Style="{StaticResource Segment}" GroupName="qr" Visibility="Collapsed"/>
                     <RadioButton x:Name="ConnectSegment" Style="{StaticResource Segment}" GroupName="qr" IsChecked="True"/>
+                    <RadioButton x:Name="GetSegment" Style="{StaticResource Segment}" GroupName="qr" Visibility="Collapsed"/>
                 </StackPanel>
             </Border>
 
