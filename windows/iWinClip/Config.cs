@@ -243,7 +243,7 @@ namespace IWinClip
         /// iCloud link of the ready-made, clean iWinClip shortcut (no address or token inside).
         /// Empty until it's published; "shortcut_link" in config.json overrides it.
         /// </summary>
-        public const string DefaultShortcutLink = "https://www.icloud.com/shortcuts/9b74a13798fc443a9b366dfb710abfd2";
+        public const string DefaultShortcutLink = "https://www.icloud.com/shortcuts/aa713d401cff4265b99a3948f9b9ecbc";
         public string ShortcutLink = DefaultShortcutLink;
 
         /// <summary>iCloud link of iWinClipGet (PC → iPhone); "get_shortcut_link" overrides it.</summary>

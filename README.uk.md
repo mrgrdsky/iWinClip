@@ -28,7 +28,7 @@
    - Якщо Windows спитає про доступ до мережі, дозволь його для **приватних** мереж.
    - Відкриється вікно з QR-кодом, а біля годинника з'явиться значок iWinClip. Відтепер програма запускається разом з Windows (це можна вимкнути в її меню).
 2. **iPhone:** додай команди: відскануй камерою QR **Команда** (а для ПК → iPhone ще й **З ПК**) у вікні iWinClip або відкрий ці посилання на iPhone:
-   - [iWinClip](https://www.icloud.com/shortcuts/9b74a13798fc443a9b366dfb710abfd2): iPhone → ПК
+   - [iWinClip](https://www.icloud.com/shortcuts/aa713d401cff4265b99a3948f9b9ecbc): iPhone → ПК
    - [iWinClipGet](https://www.icloud.com/shortcuts/0163a9776e53464b9d0673f916df5282): ПК → iPhone (за бажанням)
 
    Не перейменовуй **iWinClip**: QR для під'єднання запускає команду за цією назвою. Потім перемкнись на **Під'єднати**, наведи **Камеру** iPhone на код і підтверди — це й усе під'єднання. (Хочеш зібрати їх сам? Див. [docs/shortcut.uk.md](docs/shortcut.uk.md).)
