@@ -2,7 +2,7 @@
 
 [Українською](shortcut.uk.md)
 
-You don't have to build anything: the ready-made shortcuts are [iWinClip](https://www.icloud.com/shortcuts/aa713d401cff4265b99a3948f9b9ecbc) and [iWinClipGet](https://www.icloud.com/shortcuts/0163a9776e53464b9d0673f916df5282). This page is for building or checking them yourself.
+You don't have to build anything: the ready-made shortcuts are [iWinClip](https://www.icloud.com/shortcuts/aa713d401cff4265b99a3948f9b9ecbc) and [iWinClipGet](https://www.icloud.com/shortcuts/e553a1584ca64fa49bf8f985c4765ac7). This page is for building or checking them yourself.
 
 The shortcut has no address or token inside. It keeps them in a small file, `iWinClip.txt`, in the Shortcuts folder of iCloud Drive. To fill that file, you point the iPhone camera at the QR code in the iWinClip window on your PC: the code opens Shortcuts and runs iWinClip with the settings.
 

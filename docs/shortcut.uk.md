@@ -2,7 +2,7 @@
 
 [English](shortcut.md)
 
-Збирати нічого не обов'язково: готові команди — [iWinClip](https://www.icloud.com/shortcuts/aa713d401cff4265b99a3948f9b9ecbc) і [iWinClipGet](https://www.icloud.com/shortcuts/0163a9776e53464b9d0673f916df5282). Ця сторінка для тих, хто хоче зібрати або перевірити їх сам.
+Збирати нічого не обов'язково: готові команди — [iWinClip](https://www.icloud.com/shortcuts/aa713d401cff4265b99a3948f9b9ecbc) і [iWinClipGet](https://www.icloud.com/shortcuts/e553a1584ca64fa49bf8f985c4765ac7). Ця сторінка для тих, хто хоче зібрати або перевірити їх сам.
 
 У самій команді немає ні адреси, ні токена. Вона зберігає їх у маленькому файлі `iWinClip.txt` у папці Shortcuts на iCloud Drive. Щоб заповнити цей файл, наводиш камеру iPhone на QR-код у вікні iWinClip на ПК: код відкриває Команди й запускає iWinClip з налаштуваннями.
 

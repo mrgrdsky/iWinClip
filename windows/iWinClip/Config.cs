@@ -247,7 +247,7 @@ namespace IWinClip
         public string ShortcutLink = DefaultShortcutLink;
 
         /// <summary>iCloud link of iWinClipGet (PC → iPhone); "get_shortcut_link" overrides it.</summary>
-        public const string DefaultGetShortcutLink = "https://www.icloud.com/shortcuts/0163a9776e53464b9d0673f916df5282";
+        public const string DefaultGetShortcutLink = "https://www.icloud.com/shortcuts/e553a1584ca64fa49bf8f985c4765ac7";
         public string GetShortcutLink = DefaultGetShortcutLink;
 
         /// <summary>
