@@ -7,7 +7,7 @@
 - **Text, images and files.** Photos (including HEIC), screenshots and pictures paste as images. Videos, PDFs and other files are saved to `Downloads\iWinClip` and pasted as files.
 - **Works both ways:** PC → iPhone too.
 - **Nothing to install on the iPhone:** it uses the built-in **Shortcuts** app.
-- **One small app on Windows** (about 230 KB), no installer, no runtime to download. Lives next to the clock.
+- **One small app on Windows** (about 280 KB), no installer, no runtime to download. Lives next to the clock.
 - **Pair by QR code:** no typing addresses or passwords.
 - Any language and emoji. Rich text from iOS is converted to plain text automatically.
 
