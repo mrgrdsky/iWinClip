@@ -1,0 +1,4 @@
+# Contains your secret token
+config.json
+*.log
+__pycache__/
