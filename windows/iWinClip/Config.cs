@@ -9,7 +9,7 @@ using System.Web.Script.Serialization;
 namespace IWinClip
 {
     /// <summary>%APPDATA%\iWinClip\config.json: same format as the Python script version.</summary>
-    sealed class Config
+    public sealed class Config
     {
         public static readonly string DataDir =
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "iWinClip");
@@ -40,6 +40,7 @@ namespace IWinClip
             if (raw.TryGetValue("port", out var p) && p is int pi && pi > 0) cfg.Port = pi;
             else { raw["port"] = cfg.Port; changed = true; }
             if (raw.TryGetValue("save_dir", out var d) && d is string ds && ds.Length > 0) cfg.SaveDir = ds;
+            if (raw.TryGetValue("theme", out var th) && th is string ths) Theme.Override = ths.ToLowerInvariant();
 
             if (changed) File.WriteAllText(ConfigPath, json.Serialize(raw));
             return cfg;
@@ -63,7 +64,8 @@ namespace IWinClip
             }
         }
 
-        public string HostUrl => $"http://{Dns.GetHostName().ToLowerInvariant()}.local:{Port}/clip";
+        public string HostName => Dns.GetHostName().ToLowerInvariant() + ".local";
+        public string HostUrl => $"http://{HostName}:{Port}/clip";
         public string IpUrl => $"http://{LocalIp()}:{Port}/clip";
 
         /// <summary>What the QR code carries; the iPhone Shortcut saves it.</summary>

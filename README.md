@@ -47,19 +47,21 @@ If the network is marked **Public** in Windows, the iPhone can't connect. Switch
 
 ## The tray menu
 
-Click the iWinClip icon next to the clock:
+Left-click the iWinClip icon next to the clock to open the pairing window (QR code, settings, and the address and token under **Manual setup**). Right-click for the menu:
 
-- **Connect iPhone (QR code)**: the pairing window, with the address and token for manual setup.
-- **Open received files**: `Downloads\iWinClip`.
+- **Connect iPhone…**: the pairing window.
+- **Received files**: `Downloads\iWinClip`.
 - **Start with Windows**: on by default.
-- **Open log**, **Quit**.
+- **Open log**, **Quit iWinClip**.
+
+When something arrives, a small card in the corner tells you what it was. The app follows the Windows light or dark theme.
 
 ## Tips
 
 - **Check the connection:** open `http://<your-pc-name>.local:8765/ping` in Safari on the iPhone. You should see `iWinClip ok`.
 - **The PC name, not the IP:** the QR code uses `<your-pc-name>.local`, which keeps working when the IP changes. If it doesn't work on your network, use the IP address shown in the pairing window.
 - <a id="outside-your-home-network"></a>**Outside your home network:** install [Tailscale](https://tailscale.com) on both devices and use the PC's Tailscale address.
-- **Settings file:** `%APPDATA%\iWinClip\config.json` (`token`, `port`, `save_dir`). Restart iWinClip after editing it. Delete `token` to get a new one, then pair again.
+- **Settings file:** `%APPDATA%\iWinClip\config.json` (`token`, `port`, `save_dir`, and `theme`: `"light"` or `"dark"` to override Windows). Restart iWinClip after editing it. Delete `token` to get a new one, then pair again.
 - **Log:** `%APPDATA%\iWinClip\iwinclip.log`.
 - **Speed:** text and ordinary photos are instant. A full-size 24 MP HEIC photo takes ~3 s, because Windows decodes HEIC slowly.
 - **HEIC needs codecs:** the free *HEIF Image Extensions* and *HEVC Video Extensions* from the Microsoft Store (often preinstalled). Without them a HEIC photo arrives as a file instead of an image.

@@ -1,7 +1,6 @@
 using System;
 using System.Reflection;
 using System.Threading;
-using System.Windows.Forms;
 
 namespace IWinClip
 {
@@ -11,7 +10,7 @@ namespace IWinClip
         public const string ShowEventName = @"Local\iWinClip.ShowSetup";
 
         [STAThread]
-        static void Main()
+        static void Main(string[] args)
         {
             // QRCoder.dll is embedded in the exe; hand it to the runtime when asked.
             AppDomain.CurrentDomain.AssemblyResolve += ResolveEmbedded;
@@ -24,12 +23,17 @@ namespace IWinClip
                 return;
             }
 
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
-            Application.ThreadException += (s, e) => Log.Error("UI error", e.Exception);
+            // WPF runs the message loop; the WinForms NotifyIcon works fine under it.
+            var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+            app.DispatcherUnhandledException += (s, e) =>
+            {
+                Log.Error("UI error", e.Exception);
+                e.Handled = true;
+            };
             AppDomain.CurrentDomain.UnhandledException += (s, e) => Log.Error("Crash", e.ExceptionObject as Exception);
 
-            Application.Run(new TrayApp());
+            new TrayApp(args);
+            app.Run();
         }
 
         static Assembly ResolveEmbedded(object sender, ResolveEventArgs args)

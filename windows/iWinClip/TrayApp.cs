@@ -1,31 +1,33 @@
 using System;
 using System.Diagnostics;
-using System.Drawing;
+using System.IO;
 using System.Reflection;
 using System.Threading;
-using System.Windows.Forms;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using Microsoft.Win32;
+using Forms = System.Windows.Forms;
 
 namespace IWinClip
 {
-    /// <summary>Icon next to the clock; owns the server and the setup window.</summary>
-    sealed class TrayApp : ApplicationContext
+    /// <summary>Icon next to the clock; owns the server, the pairing window, the menu and the toast.</summary>
+    sealed class TrayApp
     {
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         const string AppName = "iWinClip";
 
         readonly Config cfg;
         readonly ClipServer server;
-        readonly NotifyIcon icon;
-        readonly Control ui; // to get back onto the UI thread
+        readonly Forms.NotifyIcon icon;
+        readonly Dispatcher ui = Dispatcher.CurrentDispatcher;
         readonly string error;
-        SetupForm setup;
+        readonly Toast toast = new Toast();
+        SetupWindow setup;
+        TrayMenu menu;
 
-        public TrayApp()
+        public TrayApp(string[] args)
         {
-            ui = new Control();
-            ui.CreateControl();
-
             cfg = Config.Load();
             server = new ClipServer(cfg);
             try { server.Start(); }
@@ -35,74 +37,100 @@ namespace IWinClip
                 Log.Error("cannot start server", e);
             }
 
-            var menu = new ContextMenuStrip();
-            var status = new ToolStripMenuItem(error ?? S.Running(cfg.HostUrl.Replace("/clip", ""))) { Enabled = false };
-            var connect = new ToolStripMenuItem(S.ConnectIphone, null, (s, e) => ShowSetup()) { Enabled = error == null };
-            connect.Font = new Font(connect.Font, FontStyle.Bold);
-            var autostart = new ToolStripMenuItem(S.StartWithWindows) { Checked = AutostartEnabled };
-            autostart.Click += (s, e) => { SetAutostart(!AutostartEnabled); autostart.Checked = AutostartEnabled; };
-            menu.Items.AddRange(new ToolStripItem[]
+            icon = new Forms.NotifyIcon { Icon = LoadIcon(), Text = AppName, Visible = true };
+            icon.MouseUp += (s, e) =>
             {
-                status,
-                new ToolStripSeparator(),
-                connect,
-                new ToolStripMenuItem(S.OpenFiles, null, (s, e) => Open(cfg.FilesDir)),
-                autostart,
-                new ToolStripMenuItem(S.OpenLog, null, (s, e) => Open(Log.LogPath)),
-                new ToolStripSeparator(),
-                new ToolStripMenuItem(S.Quit, null, (s, e) => Quit()),
-            });
-
-            icon = new NotifyIcon
-            {
-                Icon = LoadIcon(),
-                Text = AppName,
-                ContextMenuStrip = menu,
-                Visible = true,
+                if (e.Button == Forms.MouseButtons.Left) ShowSetup();
+                else if (e.Button == Forms.MouseButtons.Right) ShowMenu();
             };
-            icon.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left && error == null) ShowSetup(); };
-            server.Received += kind => ui.BeginInvoke((Action)(() =>
-                icon.ShowBalloonTip(1500, AppName, S.Received(kind), ToolTipIcon.None)));
+            server.Received += kind => ui.BeginInvoke((Action)(() => toast.ShowFor(kind)));
 
             // A second launch of the exe signals us to show the window.
             var showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, Program.ShowEventName);
-            new Thread(() =>
-            {
-                while (showEvent.WaitOne()) ui.BeginInvoke((Action)ShowSetup);
-            }) { IsBackground = true }.Start();
+            new Thread(() => { while (showEvent.WaitOne()) ui.BeginInvoke((Action)ShowSetup); }) { IsBackground = true }.Start();
 
             if (error != null)
-                icon.ShowBalloonTip(5000, AppName, error, ToolTipIcon.Warning);
+                icon.ShowBalloonTip(5000, AppName, error, Forms.ToolTipIcon.Warning);
             else if (cfg.IsNew)
             {
                 SetAutostart(true);
-                autostart.Checked = true;
                 ShowSetup();
+            }
+
+            // Debug switches for screenshots: --show-setup --show-menu --show-toast
+            foreach (var a in args)
+            {
+                if (a == "--show-setup") ShowSetup();
+                if (a == "--show-menu") ui.BeginInvoke((Action)(() => ShowMenu(stayOpen: true)), DispatcherPriority.ApplicationIdle);
+                if (a == "--show-toast") ui.BeginInvoke((Action)(() => toast.ShowFor("image")), DispatcherPriority.ApplicationIdle);
             }
         }
 
+        string Status => error ?? S.Ready(cfg.HostName);
+
         void ShowSetup()
         {
-            if (error != null) { icon.ShowBalloonTip(5000, AppName, error, ToolTipIcon.Warning); return; }
-            if (setup == null || setup.IsDisposed) setup = new SetupForm(cfg, icon.Icon);
+            if (setup == null)
+            {
+                setup = new SetupWindow(cfg, error);
+                setup.Closed += (s, e) => setup = null;
+            }
             setup.Show();
-            setup.WindowState = FormWindowState.Normal;
+            if (setup.WindowState == System.Windows.WindowState.Minimized) setup.WindowState = System.Windows.WindowState.Normal;
             setup.Activate();
         }
 
-        static Icon LoadIcon()
+        void ShowMenu() => ShowMenu(false);
+
+        void ShowMenu(bool stayOpen)
         {
-            using var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("app.ico");
-            return s != null ? new Icon(s, SystemInformation.SmallIconSize) : SystemIcons.Application;
+            menu?.Close();
+            menu = new TrayMenu(Status, error == null, ShowSetup, () => Open(cfg.FilesDir), () => Open(Log.LogPath), Quit) { StayOpen = stayOpen };
+            menu.Closed += (s, e) => menu = null;
+            menu.ShowAtCursor();
         }
 
-        static void Open(string path)
+        void Quit()
+        {
+            server.Stop();
+            icon.Visible = false;
+            icon.Dispose();
+            System.Windows.Application.Current.Shutdown();
+        }
+
+        // --- Shared helpers -------------------------------------------------------------
+
+        static Stream IconStream() => Assembly.GetExecutingAssembly().GetManifestResourceStream("app.ico");
+
+        static System.Drawing.Icon LoadIcon()
+        {
+            using var s = IconStream();
+            return s != null ? new System.Drawing.Icon(s, Forms.SystemInformation.SmallIconSize) : System.Drawing.SystemIcons.Application;
+        }
+
+        static ImageSource appIconImage;
+        public static ImageSource AppIconImage
+        {
+            get
+            {
+                if (appIconImage != null) return appIconImage;
+                using var s = IconStream();
+                if (s == null) return null;
+                var frames = BitmapDecoder.Create(s, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames;
+                BitmapFrame best = frames[0];
+                foreach (var f in frames) if (f.PixelWidth > best.PixelWidth) best = f;
+                best.Freeze();
+                return appIconImage = best;
+            }
+        }
+
+        public static void Open(string path)
         {
             try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
             catch (Exception e) { Log.Error("open failed: " + path, e); }
         }
 
-        static bool AutostartEnabled
+        public static bool AutostartEnabled
         {
             get
             {
@@ -111,19 +139,11 @@ namespace IWinClip
             }
         }
 
-        static void SetAutostart(bool on)
+        public static void SetAutostart(bool on)
         {
             using var k = Registry.CurrentUser.CreateSubKey(RunKey);
-            if (on) k.SetValue(AppName, $"\"{Application.ExecutablePath}\"");
+            if (on) k.SetValue(AppName, $"\"{Forms.Application.ExecutablePath}\"");
             else k.DeleteValue(AppName, false);
-        }
-
-        void Quit()
-        {
-            server.Stop();
-            icon.Visible = false;
-            icon.Dispose();
-            ExitThread();
         }
     }
 }
