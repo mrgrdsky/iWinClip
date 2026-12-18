@@ -267,7 +267,8 @@ namespace IWinClip
             var dev = cfg.AddDevice(name);
             Log.Info($"paired \"{name}\" from {req.Client}");
             Paired?.Invoke(name);
-            return new Response { Body = Encoding.UTF8.GetBytes(cfg.SettingsJson(dev)), ContentType = "application/json; charset=utf-8" };
+            // Plain text, not JSON: iOS names the saved file by type, and the shortcut reads iWinClip.txt.
+            return Response.Text(200, cfg.SettingsJson(dev));
         }
 
         /// <summary>{"name": "..."} or plain text; recent iOS often says just "iPhone", so add the date.</summary>
