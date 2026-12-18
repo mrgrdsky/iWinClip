@@ -38,7 +38,7 @@ iWinClip listens on your local network. An iPhone Shortcut reads the clipboard a
    - Windows may show "Windows protected your PC" because the app isn't signed: click **More info → Run anyway**.
    - If Windows asks whether to allow network access, allow it on **private** networks.
    - A window with a QR code opens, and iWinClip appears next to the clock. It starts with Windows from now on (you can turn that off in its menu).
-2. **iPhone:** build the iWinClip shortcut by following [docs/shortcut.md](docs/shortcut.md) (about 10 actions, once), run it, and scan the QR code. A ready-made shortcut you can add with one tap is coming.
+2. **iPhone:** build the iWinClip shortcut by following [docs/shortcut.md](docs/shortcut.md) (once; a ready-made shortcut you can add with one tap is coming). Then point the iPhone **Camera** at the QR code on the PC and confirm: that's the whole pairing.
 3. **One tap:** Settings → Accessibility → Touch → **Back Tap** → Double Tap → **iWinClip**.
 
 Copy something on the iPhone, tap the back twice, press Ctrl+V on the PC.

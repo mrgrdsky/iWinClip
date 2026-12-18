@@ -38,9 +38,20 @@ namespace IWinClip
             ManualLabel.Text = S.Manual;
             DoneButton.Content = S.Done;
 
+            AddSegment.Content = S.AddShortcut;
+            ConnectSegment.Content = S.Connect;
+            bool haveLink = !string.IsNullOrEmpty(cfg.ShortcutLink);
+            if (haveLink)
+            {
+                Segments.Visibility = Visibility.Visible;
+                Step1.Text = S.Step1Add;
+                AddSegment.Checked += (s, e) => ShowQr(add: true);
+                ConnectSegment.Checked += (s, e) => ShowQr(add: false);
+            }
+
             if (error == null)
             {
-                Qr.Source = MakeQr(cfg.PairingJson);
+                ShowQr(add: false);
                 StatusText.Text = S.Ready(cfg.HostName);
             }
             else
@@ -56,7 +67,12 @@ namespace IWinClip
 
             CloseButton.Click += (s, e) => Close();
             DoneButton.Click += (s, e) => Close();
-            GuideButton.Click += (s, e) => TrayApp.Open(S.GuideUrl);
+            // Step 1: with a shortcut link, show its QR; otherwise open the build guide.
+            GuideButton.Click += (s, e) =>
+            {
+                if (haveLink) AddSegment.IsChecked = true;
+                else TrayApp.Open(S.GuideUrl);
+            };
             FilesButton.Click += (s, e) => TrayApp.Open(cfg.FilesDir);
             ManualButton.Click += (s, e) => ToggleManual();
             KeyDown += (s, e) => { if (e.Key == Key.Escape) Close(); };
@@ -85,6 +101,13 @@ namespace IWinClip
         {
             Theme.Apply(Resources, glass);
             NativeWin.SetDarkFrame(this, Theme.Dark);
+        }
+
+        void ShowQr(bool add)
+        {
+            if (error != null) return;
+            Qr.Source = MakeQr(add ? cfg.ShortcutLink : cfg.PairingUrl);
+            Subheading.Text = add ? S.SubheadingAdd : S.Subheading;
         }
 
         void ToggleManual()
@@ -135,7 +158,8 @@ namespace IWinClip
         static BitmapSource MakeQr(string payload)
         {
             using var gen = new QRCodeGenerator();
-            using var data = gen.CreateQrCode(payload, QRCodeGenerator.ECCLevel.M);
+            // ECC L keeps the code less dense: it's read off a screen, not printed.
+            using var data = gen.CreateQrCode(payload, QRCodeGenerator.ECCLevel.L);
             byte[] png = new PngByteQRCode(data).GetGraphic(8, drawQuietZones: false);
             var img = new BitmapImage();
             img.BeginInit();

@@ -63,6 +63,7 @@ namespace IWinClip
                 ["RowHover"] = d ? C(0x14FFFFFF) : C(0x0A000000),
                 ["ToggleOff"] = d ? C(0xFF39393D) : C(0xFFE9E9EA),
                 ["Knob"] = C(0xFFFFFFFF),
+                ["SegmentOn"] = d ? C(0xFF636366) : C(0xFFFFFFFF),
                 ["QrBg"] = C(0xFFFFFFFF),
             };
             foreach (var kv in colors)

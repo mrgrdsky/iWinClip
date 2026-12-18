@@ -36,8 +36,17 @@
                        FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center"/>
             <TextBlock x:Name="Subheading" Style="{StaticResource Caption}" FontSize="13" HorizontalAlignment="Center" Margin="0,4,0,0"/>
 
+            <!-- Segmented control: add the shortcut / connect (only when the shortcut link exists) -->
+            <Border x:Name="Segments" Background="{DynamicResource Fill}" CornerRadius="9" Padding="2" Margin="0,16,0,0"
+                    HorizontalAlignment="Center" Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="AddSegment" Style="{StaticResource Segment}" GroupName="qr"/>
+                    <RadioButton x:Name="ConnectSegment" Style="{StaticResource Segment}" GroupName="qr" IsChecked="True"/>
+                </StackPanel>
+            </Border>
+
             <!-- QR -->
-            <Border Background="{DynamicResource QrBg}" CornerRadius="18" Padding="14" Width="190" Height="190" Margin="0,16,0,0">
+            <Border Background="{DynamicResource QrBg}" CornerRadius="18" Padding="12" Width="206" Height="206" Margin="0,14,0,0">
                 <Image x:Name="Qr" RenderOptions.BitmapScalingMode="NearestNeighbor" SnapsToDevicePixels="True"/>
             </Border>
 

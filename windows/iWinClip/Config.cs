@@ -41,6 +41,7 @@ namespace IWinClip
             else { raw["port"] = cfg.Port; changed = true; }
             if (raw.TryGetValue("save_dir", out var d) && d is string ds && ds.Length > 0) cfg.SaveDir = ds;
             if (raw.TryGetValue("theme", out var th) && th is string ths) Theme.Override = ths.ToLowerInvariant();
+            if (raw.TryGetValue("shortcut_link", out var sl) && sl is string sls && sls.StartsWith("https://")) cfg.ShortcutLink = sls;
 
             if (changed) File.WriteAllText(ConfigPath, json.Serialize(raw));
             return cfg;
@@ -68,12 +69,27 @@ namespace IWinClip
         public string HostUrl => $"http://{HostName}:{Port}/clip";
         public string IpUrl => $"http://{LocalIp()}:{Port}/clip";
 
-        /// <summary>What the QR code carries; the iPhone Shortcut saves it.</summary>
+        /// <summary>Name of the iPhone shortcut. The pairing QR runs it by this exact name.</summary>
+        public const string ShortcutName = "iWinClip";
+
+        /// <summary>
+        /// iCloud link of the ready-made, clean iWinClip shortcut (no address or token inside).
+        /// Empty until it's published; "shortcut_link" in config.json overrides it.
+        /// </summary>
+        public const string DefaultShortcutLink = "";
+        public string ShortcutLink = DefaultShortcutLink;
+
+        /// <summary>Settings the shortcut saves: short keys keep the QR code small.</summary>
         public string PairingJson =>
             new JavaScriptSerializer().Serialize(new Dictionary<string, object>
             {
-                ["v"] = 1, ["url"] = HostUrl, ["ip"] = IpUrl, ["token"] = Token,
+                ["v"] = 1, ["u"] = HostUrl, ["t"] = Token,
             });
+
+        /// <summary>Scanned with the iPhone camera: opens Shortcuts and runs iWinClip with the settings as input.</summary>
+        public string PairingUrl =>
+            "shortcuts://run-shortcut?name=" + Uri.EscapeDataString(ShortcutName) +
+            "&input=text&text=" + Uri.EscapeDataString(PairingJson);
 
         static string LocalIp()
         {

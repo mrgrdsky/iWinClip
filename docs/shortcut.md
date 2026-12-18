@@ -1,63 +1,81 @@
-# Building the iWinClip Shortcut (with QR pairing)
+# Building the iWinClip shortcut
 
 [Українською](shortcut.uk.md)
 
-You only need this once. After that, share your shortcut with an iCloud link and other people just tap "Add Shortcut".
+You build this once. Then you can share it with an iCloud link, and other people just tap **Add Shortcut**.
 
-The shortcut reads its settings (address and token) from a small file, `iWinClip.json`, in the Shortcuts folder of iCloud Drive. If the file doesn't exist yet, it opens the camera so you can scan the QR code from the iWinClip window on your PC.
+The shortcut has no address or token inside. It keeps them in a small file, `iWinClip.json`, in the Shortcuts folder of iCloud Drive. To fill that file, you point the iPhone camera at the QR code in the iWinClip window on your PC: the code opens Shortcuts and runs iWinClip with the settings.
 
-> **Before sharing:** the settings live in that file, not inside the shortcut, so the shortcut itself contains no address or token. It's safe to share.
+> **Name it exactly `iWinClip` and don't rename it.** The QR code runs the shortcut by this name. If you already have a shortcut with that name, rename the old one first.
 
 ## Shortcut 1: "iWinClip" (iPhone → PC)
 
-Open **Shortcuts** → **+**, name it `iWinClip`, and add these actions in order:
+Open **Shortcuts** → **+**, name it `iWinClip`.
 
-1. **Get File from Folder**
-   - Folder: **Shortcuts**
-   - Path: `iWinClip.json`
-   - Tap **>** and turn **Error If Not Found** off.
-2. **If** → *File* → **has any value**
-   - inside **If**: **Set Variable** → name `Config`, input *File*
-   - inside **Otherwise**:
-     1. **Scan QR or Barcode**
-     2. **Save File** → input *QR/Barcode*; tap **>**: **Ask Where to Save** off, Destination: **Shortcuts**, Subpath `iWinClip.json`, **Overwrite If File Exists** on
-     3. **Set Variable** → name `Config`, input *QR/Barcode*
-3. **Get Dictionary from Input** → input *Config*
-4. **Get Dictionary Value** → **Value** for key `url` → then **Set Variable** `URL`
-5. **Get Dictionary Value** → **Value** for key `token` (input: *Dictionary* from step 3) → **Set Variable** `Token`
-6. **Get Clipboard**
-7. **Get Contents of URL**
-   - URL: *URL* variable
-   - **Method**: `POST`
-   - **Headers**: `X-Token` → *Token* variable
-   - **Request Body**: `File` → *Clipboard*
-8. **Show Notification** → *Contents of URL*
+**Input settings.** Tap the **ⓘ** (Details) button at the bottom and turn on **Show in Share Sheet**. A line *Receive … input from …* appears at the top of the shortcut:
+- tap the input types and leave only **Text**;
+- tap *If there's no input* and choose **Continue**.
 
-Run it once: the camera opens, scan the QR code on the PC. From then on it just sends.
+Back Tap runs the shortcut with no input, so this must be **Continue**.
 
-**Re-pair** (new PC, new token): delete `iWinClip.json` in Files → iCloud Drive → Shortcuts, and run the shortcut again.
+Then add these actions in order:
+
+1. **If** → *Shortcut Input* → **has any value**
+
+   *Inside If (this is the pairing, from the QR code):*
+   1. **Get Dictionary from Input** → input *Shortcut Input*
+   2. **Get Dictionary Value** → **Value** for key `t`
+   3. **If** *Dictionary Value* → **does not have any value** → **Show Alert** `This isn't an iWinClip code` → **Stop This Shortcut** → **End If**
+   4. **Get Dictionary Value** → **Value** for key `u` (input: *Dictionary*)
+   5. **Show Alert**: `Connect to` *Dictionary Value*`?` with **Show Cancel Button** on. Tapping Cancel stops the shortcut.
+   6. **Save File** → input *Shortcut Input*; tap **>**: **Ask Where to Save** off, Destination **Shortcuts**, Subpath `iWinClip.json`, **Overwrite If File Exists** on
+   7. **Show Notification** `iWinClip connected`
+   8. **Stop This Shortcut**
+
+   *Otherwise:* leave empty. **End If**.
+
+2. **Get File from Folder**: Folder **Shortcuts**, Path `iWinClip.json`; tap **>** and turn **Error If Not Found** off
+3. **If** *File* → **does not have any value** → **Show Alert** `Open iWinClip on your PC and scan the QR code with the iPhone camera` → **Stop This Shortcut** → **End If**
+4. **Get Dictionary from Input** → input *File*
+5. **Get Dictionary Value** → key `u` → **Set Variable** `URL`
+6. **Get Dictionary Value** → key `t` (input: *Dictionary*) → **Set Variable** `Token`
+7. **Get Clipboard**
+8. **Get Contents of URL**: URL *URL*; **Method** `POST`; **Headers** `X-Token` → *Token*; **Request Body** `File` → *Clipboard*
+9. **Show Notification** → *Contents of URL*
+
+**Why the confirmation in step 1.5 matters:** anyone can make a QR code that runs a shortcut named iWinClip. Without the question, a stranger's code could quietly change the address, and your next Back Tap would send your clipboard to them.
 
 ## Shortcut 2: "iWinClip: from PC" (PC → iPhone, optional)
 
-1. **Get File from Folder**: Folder **Shortcuts**, Path `iWinClip.json` (leave Error If Not Found on: run Shortcut 1 first)
+1. **Get File from Folder**: Folder **Shortcuts**, Path `iWinClip.json`
 2. **Get Dictionary from Input** → input *File*
-3. **Get Dictionary Value** `url` → **Set Variable** `URL`
-4. **Get Dictionary Value** `token` (input: *Dictionary*) → **Set Variable** `Token`
+3. **Get Dictionary Value** `u` → **Set Variable** `URL`
+4. **Get Dictionary Value** `t` (input: *Dictionary*) → **Set Variable** `Token`
 5. **Get Contents of URL**: *URL*, **Method** `GET`, **Headers** `X-Token` → *Token*
 6. **Copy to Clipboard** → *Contents of URL*
 
-## One tap
+## Connect and use
 
-Settings → Accessibility → Touch → **Back Tap** → Double Tap → **iWinClip** (and Triple Tap → **iWinClip: from PC**).
+1. On the PC, open iWinClip (click its icon next to the clock).
+2. Point the iPhone **Camera** at the QR code and tap the yellow **Shortcuts** link. Confirm **Connect**.
+3. Settings → Accessibility → Touch → **Back Tap** → Double Tap → **iWinClip** (and Triple Tap → **iWinClip: from PC**).
+
+The first time, iOS may ask to let the shortcut access the file and connect to your PC: allow both.
+
+**Reconnect** (new PC, new token): scan the QR code again.
 
 ## Share it
 
-In Shortcuts, long-press the shortcut → **Share** → **Copy iCloud Link**, and put the link in the README so others can add it with one tap.
+Long-press the shortcut → **Share** → **Copy iCloud Link**. Before sharing, check that no action contains your address or token: with this design they only live in `iWinClip.json`, which isn't shared.
 
 ## What's in the QR code
 
-```json
-{"v":1,"url":"http://my-pc.local:8765/clip","ip":"http://192.168.0.10:8765/clip","token":"..."}
+```
+shortcuts://run-shortcut?name=iWinClip&input=text&text={"v":1,"u":"http://my-pc.local:8765/clip","t":"..."}
 ```
 
-`url` uses the PC's name, so it survives IP changes. If names don't resolve on your network, use the key `ip` instead of `url` in step 4.
+(URL-encoded.) `u` is the PC's address by name, so it keeps working when the IP changes; `t` is the token.
+
+## If the camera doesn't offer to open the code
+
+Use the **Code Scanner** in Control Center instead of the Camera app: it opens the same link.
