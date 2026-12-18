@@ -152,7 +152,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="Bg" Background="Transparent" CornerRadius="7" Padding="16,5" MinWidth="124">
+                    <Border x:Name="Bg" Background="Transparent" CornerRadius="7" Padding="12,5" MinWidth="112">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>

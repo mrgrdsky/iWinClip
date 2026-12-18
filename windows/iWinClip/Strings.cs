@@ -22,12 +22,14 @@ namespace IWinClip
         public static string Heading => T("Connect your iPhone", "Під'єднай iPhone");
         public static string Subheading => T("Point your iPhone camera at this code", "Наведи камеру iPhone на цей код");
         public static string SubheadingAdd => T("Scan to add the iWinClip shortcut", "Відскануй, щоб додати команду iWinClip");
-        public static string AddShortcut => T("Add shortcut", "Додати команду");
+        public static string AddShortcut => T("Shortcut", "Команда");
+        public static string FromPc => T("From PC", "З ПК");
+        public static string SubheadingGet => T("Optional: scan to add iWinClipGet (PC → iPhone)", "За бажанням: додай iWinClipGet (ПК → iPhone)");
         public static string Connect => T("Connect", "Під'єднати");
         public static string Step1 => T("Set up the iWinClip shortcut", "Налаштуй команду iWinClip");
         public static string Step1Add => T("Add the iWinClip shortcut", "Додай команду iWinClip");
         public static string Step2 => T("Scan this code with the camera", "Відскануй цей код камерою");
-        public static string Step3 => T("Back Tap → Double Tap → iWinClip", "Торкання ззаду → Подвійне → iWinClip");
+        public static string Step3 => T("Back Tap: Double → iWinClip, Triple → iWinClipGet", "Торкання ззаду: Подвійне → iWinClip, Потрійне → iWinClipGet");
         public static string StartWithWindows => T("Start with Windows", "Запускати з Windows");
         public static string ReceivedFiles => T("Received files", "Отримані файли");
         public static string Manual => T("Manual setup", "Ручне налаштування");

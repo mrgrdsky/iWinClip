@@ -42,6 +42,7 @@ namespace IWinClip
             if (raw.TryGetValue("save_dir", out var d) && d is string ds && ds.Length > 0) cfg.SaveDir = ds;
             if (raw.TryGetValue("theme", out var th) && th is string ths) Theme.Override = ths.ToLowerInvariant();
             if (raw.TryGetValue("shortcut_link", out var sl) && sl is string sls && sls.StartsWith("https://")) cfg.ShortcutLink = sls;
+            if (raw.TryGetValue("get_shortcut_link", out var gl) && gl is string gls && gls.StartsWith("https://")) cfg.GetShortcutLink = gls;
 
             if (changed) File.WriteAllText(ConfigPath, json.Serialize(raw));
             return cfg;
@@ -76,8 +77,12 @@ namespace IWinClip
         /// iCloud link of the ready-made, clean iWinClip shortcut (no address or token inside).
         /// Empty until it's published; "shortcut_link" in config.json overrides it.
         /// </summary>
-        public const string DefaultShortcutLink = "";
+        public const string DefaultShortcutLink = "https://www.icloud.com/shortcuts/d82c0a4e299d476c99a77f35e7ae7484";
         public string ShortcutLink = DefaultShortcutLink;
+
+        /// <summary>iCloud link of iWinClipGet (PC → iPhone); "get_shortcut_link" overrides it.</summary>
+        public const string DefaultGetShortcutLink = "https://www.icloud.com/shortcuts/1670955c31aa49f0bbf56913d9951bf1";
+        public string GetShortcutLink = DefaultGetShortcutLink;
 
         /// <summary>Settings the shortcut saves: short keys keep the QR code small.</summary>
         public string PairingJson =>

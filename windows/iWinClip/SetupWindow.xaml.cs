@@ -39,19 +39,25 @@ namespace IWinClip
             DoneButton.Content = S.Done;
 
             AddSegment.Content = S.AddShortcut;
+            GetSegment.Content = S.FromPc;
             ConnectSegment.Content = S.Connect;
             bool haveLink = !string.IsNullOrEmpty(cfg.ShortcutLink);
             if (haveLink)
             {
                 Segments.Visibility = Visibility.Visible;
                 Step1.Text = S.Step1Add;
-                AddSegment.Checked += (s, e) => ShowQr(add: true);
-                ConnectSegment.Checked += (s, e) => ShowQr(add: false);
+                AddSegment.Checked += (s, e) => ShowQr(QrKind.Shortcut);
+                ConnectSegment.Checked += (s, e) => ShowQr(QrKind.Connect);
+                if (!string.IsNullOrEmpty(cfg.GetShortcutLink))
+                {
+                    GetSegment.Visibility = Visibility.Visible;
+                    GetSegment.Checked += (s, e) => ShowQr(QrKind.GetShortcut);
+                }
             }
 
             if (error == null)
             {
-                ShowQr(add: false);
+                ShowQr(QrKind.Connect);
                 StatusText.Text = S.Ready(cfg.HostName);
             }
             else
@@ -103,11 +109,17 @@ namespace IWinClip
             NativeWin.SetDarkFrame(this, Theme.Dark);
         }
 
-        void ShowQr(bool add)
+        enum QrKind { Shortcut, GetShortcut, Connect }
+
+        void ShowQr(QrKind kind)
         {
             if (error != null) return;
-            Qr.Source = MakeQr(add ? cfg.ShortcutLink : cfg.PairingUrl);
-            Subheading.Text = add ? S.SubheadingAdd : S.Subheading;
+            Qr.Source = MakeQr(kind == QrKind.Shortcut ? cfg.ShortcutLink
+                             : kind == QrKind.GetShortcut ? cfg.GetShortcutLink
+                             : cfg.PairingUrl);
+            Subheading.Text = kind == QrKind.Shortcut ? S.SubheadingAdd
+                            : kind == QrKind.GetShortcut ? S.SubheadingGet
+                            : S.Subheading;
         }
 
         void ToggleManual()

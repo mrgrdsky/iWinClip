@@ -2,7 +2,7 @@
 
 [Українською](shortcut.uk.md)
 
-You build this once. Then you can share it with an iCloud link, and other people just tap **Add Shortcut**.
+You don't have to build anything: the ready-made shortcuts are [iWinClip](https://www.icloud.com/shortcuts/d82c0a4e299d476c99a77f35e7ae7484) and [iWinClipGet](https://www.icloud.com/shortcuts/1670955c31aa49f0bbf56913d9951bf1). This page is for building or checking them yourself.
 
 The shortcut has no address or token inside. It keeps them in a small file, `iWinClip.txt`, in the Shortcuts folder of iCloud Drive. To fill that file, you point the iPhone camera at the QR code in the iWinClip window on your PC: the code opens Shortcuts and runs iWinClip with the settings.
 
@@ -47,7 +47,7 @@ Then add these actions in order:
 
 **Why the confirmation in step 1.5 matters:** anyone can make a QR code that runs a shortcut named iWinClip. Without the question, a stranger's code could quietly change the address, and your next Back Tap would send your clipboard to them.
 
-## Shortcut 2: "iWinClip: from PC" (PC → iPhone, optional)
+## Shortcut 2: "iWinClipGet" (PC → iPhone, optional)
 
 1. **Get File from Folder**: Folder **Shortcuts**, Path `iWinClip.txt`
 2. **Get Dictionary from Input** → input *File*
@@ -60,7 +60,7 @@ Then add these actions in order:
 
 1. On the PC, open iWinClip (click its icon next to the clock).
 2. Point the iPhone **Camera** at the QR code and tap the yellow **Shortcuts** link. Confirm **Connect**.
-3. Settings → Accessibility → Touch → **Back Tap** → Double Tap → **iWinClip** (and Triple Tap → **iWinClip: from PC**).
+3. Settings → Accessibility → Touch → **Back Tap** → Double Tap → **iWinClip** (and Triple Tap → **iWinClipGet**).
 
 The first time, iOS may ask to let the shortcut access the file and connect to your PC: allow both.
 
