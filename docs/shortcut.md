@@ -2,7 +2,7 @@
 
 [Українською](shortcut.uk.md)
 
-You don't have to build anything: the ready-made shortcuts are [iWinClip](https://www.icloud.com/shortcuts/d82c0a4e299d476c99a77f35e7ae7484) and [iWinClipGet](https://www.icloud.com/shortcuts/1670955c31aa49f0bbf56913d9951bf1). This page is for building or checking them yourself.
+You don't have to build anything: the ready-made shortcuts are [iWinClip](https://www.icloud.com/shortcuts/9b74a13798fc443a9b366dfb710abfd2) and [iWinClipGet](https://www.icloud.com/shortcuts/0163a9776e53464b9d0673f916df5282). This page is for building or checking them yourself.
 
 The shortcut has no address or token inside. It keeps them in a small file, `iWinClip.txt`, in the Shortcuts folder of iCloud Drive. To fill that file, you point the iPhone camera at the QR code in the iWinClip window on your PC: the code opens Shortcuts and runs iWinClip with the settings.
 
@@ -55,6 +55,8 @@ Then add these actions in order:
 4. **Get Dictionary Value** `t` (input: *Dictionary*) → **Set Variable** `Token`
 5. **Get Contents of URL**: *URL*, **Method** `GET`, **Headers** `X-Token` → *Token*
 6. **Copy to Clipboard** → *Contents of URL*
+7. **If** *Contents of URL* → tap it, choose **File Size** → **has any value** → **Show Notification** `Copied from the PC`
+8. **Otherwise** → **Show Notification** `Nothing to copy` → **End If**
 
 ## Connect and use
 

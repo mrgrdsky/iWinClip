@@ -77,11 +77,11 @@ namespace IWinClip
         /// iCloud link of the ready-made, clean iWinClip shortcut (no address or token inside).
         /// Empty until it's published; "shortcut_link" in config.json overrides it.
         /// </summary>
-        public const string DefaultShortcutLink = "https://www.icloud.com/shortcuts/d82c0a4e299d476c99a77f35e7ae7484";
+        public const string DefaultShortcutLink = "https://www.icloud.com/shortcuts/9b74a13798fc443a9b366dfb710abfd2";
         public string ShortcutLink = DefaultShortcutLink;
 
         /// <summary>iCloud link of iWinClipGet (PC → iPhone); "get_shortcut_link" overrides it.</summary>
-        public const string DefaultGetShortcutLink = "https://www.icloud.com/shortcuts/1670955c31aa49f0bbf56913d9951bf1";
+        public const string DefaultGetShortcutLink = "https://www.icloud.com/shortcuts/0163a9776e53464b9d0673f916df5282";
         public string GetShortcutLink = DefaultGetShortcutLink;
 
         /// <summary>Settings the shortcut saves: short keys keep the QR code small.</summary>
