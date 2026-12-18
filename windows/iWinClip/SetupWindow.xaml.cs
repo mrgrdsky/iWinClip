@@ -18,6 +18,10 @@ namespace IWinClip
         readonly Config cfg;
         readonly string error;
         bool glass;
+        QrKind shown = QrKind.Connect;
+        // A pairing code lasts 10 minutes: show a fresh one well before that while the window is open.
+        readonly System.Windows.Threading.DispatcherTimer qrRefresh =
+            new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(4) };
 
         public SetupWindow(Config cfg, string error)
         {
@@ -67,9 +71,19 @@ namespace IWinClip
             }
 
             BuildManualPanel();
+            PhonesLabel.Text = S.Phones;
+            BuildPhones();
+            cfg.DevicesChanged += OnDevicesChanged;
+            Closed += (s, e) => { cfg.DevicesChanged -= OnDevicesChanged; qrRefresh.Stop(); };
+            qrRefresh.Tick += (s, e) => { if (shown == QrKind.Connect) ShowQr(QrKind.Connect); };
+            qrRefresh.Start();
             Autostart.IsChecked = TrayApp.AutostartEnabled;
             Autostart.Click += (s, e) => { TrayApp.SetAutostart(Autostart.IsChecked == true); Autostart.IsChecked = TrayApp.AutostartEnabled; };
-            Activated += (s, e) => Autostart.IsChecked = TrayApp.AutostartEnabled; // tray menu may have changed it
+            Activated += (s, e) =>
+            {
+                Autostart.IsChecked = TrayApp.AutostartEnabled; // tray menu may have changed it
+                BuildPhones(); // "last used" times
+            };
 
             CloseButton.Click += (s, e) => Close();
             DoneButton.Click += (s, e) => Close();
@@ -101,6 +115,13 @@ namespace IWinClip
             Closed += (s, e) => Theme.Changed -= OnThemeChanged;
         }
 
+        // After a pairing: the old code is used up, so show a new one, and list the new phone.
+        void OnDevicesChanged() => Dispatcher.BeginInvoke((Action)(() =>
+        {
+            BuildPhones();
+            if (shown == QrKind.Connect) ShowQr(QrKind.Connect);
+        }));
+
         void OnThemeChanged() => Dispatcher.BeginInvoke((Action)ApplyTheme);
 
         void ApplyTheme()
@@ -114,9 +135,10 @@ namespace IWinClip
         void ShowQr(QrKind kind)
         {
             if (error != null) return;
+            shown = kind;
             Qr.Source = MakeQr(kind == QrKind.Shortcut ? cfg.ShortcutLink
                              : kind == QrKind.GetShortcut ? cfg.GetShortcutLink
-                             : cfg.PairingUrl);
+                             : cfg.PairingUrl(cfg.NewPairCode()));
             Subheading.Text = kind == QrKind.Shortcut ? S.SubheadingAdd
                             : kind == QrKind.GetShortcut ? S.SubheadingGet
                             : S.Subheading;
@@ -135,7 +157,69 @@ namespace IWinClip
         {
             AddValue(S.Address, cfg.HostUrl);
             AddValue(S.AddressIp, cfg.IpUrl);
-            AddValue(S.Token, cfg.Token);
+            // Every phone gets its own token by scanning the QR; a manual setup asks for one.
+            var create = new Button { Content = S.NewToken, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 2) };
+            create.SetResourceReference(StyleProperty, "PillButton");
+            create.Click += (s, e) =>
+            {
+                var dev = cfg.AddDevice(S.ManualDevice);
+                ManualPanel.Children.Remove(create);
+                AddValue(S.Token, dev.Token);
+            };
+            ManualPanel.Children.Add(create);
+        }
+
+        void BuildPhones()
+        {
+            var list = cfg.Devices;
+            PhonesList.Children.Clear();
+            var vis = list.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            PhonesLabel.Visibility = PhonesCard.Visibility = vis;
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (i > 0)
+                {
+                    var sep = new Border();
+                    sep.SetResourceReference(StyleProperty, "RowSeparator");
+                    PhonesList.Children.Add(sep);
+                }
+                PhonesList.Children.Add(PhoneRow(list[i]));
+            }
+        }
+
+        UIElement PhoneRow(Device dev)
+        {
+            var row = new DockPanel { Margin = new Thickness(14, 8, 12, 8), Background = Brushes.Transparent };
+
+            // × first; clicking it turns it into a red "Disconnect" that has to be clicked again.
+            var x = new IconView { Data = Icons.Close, Width = 10, Height = 10, Thickness = 2.4 };
+            x.SetResourceReference(IconView.StrokeProperty, "Secondary");
+            var ask = new Button { Content = x, Width = 22, Height = 22, ToolTip = S.DisconnectHint, VerticalAlignment = VerticalAlignment.Center };
+            ask.SetResourceReference(StyleProperty, "CircleButton");
+            var confirm = new Button { Content = S.Disconnect, VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };
+            confirm.SetResourceReference(StyleProperty, "DangerPill");
+            ask.Click += (s, e) => { ask.Visibility = Visibility.Collapsed; confirm.Visibility = Visibility.Visible; };
+            confirm.Click += (s, e) => cfg.RemoveDevice(dev.Id);
+            row.MouseLeave += (s, e) => { confirm.Visibility = Visibility.Collapsed; ask.Visibility = Visibility.Visible; };
+            var right = new Grid();
+            right.Children.Add(ask);
+            right.Children.Add(confirm);
+            DockPanel.SetDock(right, Dock.Right);
+            row.Children.Add(right);
+
+            var icon = new IconView { Data = Icons.Phone, Width = 18, Height = 18, Margin = new Thickness(3, 0, 15, 0), VerticalAlignment = VerticalAlignment.Center };
+            icon.SetResourceReference(IconView.StrokeProperty, "Secondary");
+            row.Children.Add(icon);
+
+            var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            var name = new TextBlock { Text = dev.Legacy ? S.EarlierPhones : dev.Name, TextTrimming = TextTrimming.CharacterEllipsis };
+            name.SetResourceReference(StyleProperty, "Body");
+            var seen = new TextBlock { Text = S.LastUsed(dev.LastSeen), FontSize = 12 };
+            seen.SetResourceReference(StyleProperty, "Caption");
+            text.Children.Add(name);
+            text.Children.Add(seen);
+            row.Children.Add(text);
+            return row;
         }
 
         void AddValue(string label, string value)

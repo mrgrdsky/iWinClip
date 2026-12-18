@@ -44,6 +44,7 @@ namespace IWinClip
                 else if (e.Button == Forms.MouseButtons.Right) ShowMenu();
             };
             server.Received += kind => ui.BeginInvoke((Action)(() => toast.ShowFor(kind)));
+            server.Paired += name => ui.BeginInvoke((Action)(() => toast.ShowPaired(name)));
 
             // A second launch of the exe signals us to show the window.
             var showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, Program.ShowEventName);
@@ -63,6 +64,7 @@ namespace IWinClip
                 if (a == "--show-setup") ShowSetup();
                 if (a == "--show-menu") ui.BeginInvoke((Action)(() => ShowMenu(stayOpen: true)), DispatcherPriority.ApplicationIdle);
                 if (a == "--show-toast") ui.BeginInvoke((Action)(() => toast.ShowFor("image")), DispatcherPriority.ApplicationIdle);
+                if (a == "--show-paired") ui.BeginInvoke((Action)(() => toast.ShowPaired("iPhone · 18 Dec 15:40")), DispatcherPriority.ApplicationIdle);
             }
         }
 

@@ -20,7 +20,7 @@ Back Tap → Shortcut  ──Wi-Fi──▶ puts it on the clipboard
                                 Ctrl+V ✔
 ```
 
-iWinClip listens on your local network. An iPhone Shortcut reads the clipboard and sends it to the PC, which puts it on the Windows clipboard. Requests need a secret token that you get by scanning the QR code.
+iWinClip listens on your local network. An iPhone Shortcut reads the clipboard and sends it to the PC, which puts it on the Windows clipboard. Each iPhone gets its own secret token when you scan the QR code; requests without one are rejected.
 
 | You copied on iPhone | On the PC clipboard |
 |---|---|
@@ -51,7 +51,7 @@ If the network is marked **Public** in Windows, the iPhone can't connect. Switch
 
 ## The tray menu
 
-Left-click the iWinClip icon next to the clock to open the pairing window (QR code, settings, and the address and token under **Manual setup**). Right-click for the menu:
+Left-click the iWinClip icon next to the clock to open the pairing window (QR code, connected iPhones, settings, and the address and a token for a hand-built shortcut under **Manual setup**). Right-click for the menu:
 
 - **Connect iPhone…**: the pairing window.
 - **Received files**: `Downloads\iWinClip`.
@@ -65,7 +65,7 @@ When something arrives, a small card in the corner tells you what it was. The ap
 - **Check the connection:** open `http://<your-pc-name>.local:8765/ping` in Safari on the iPhone. You should see `iWinClip ok`.
 - **The PC name, not the IP:** the QR code uses `<your-pc-name>.local`, which keeps working when the IP changes. If it doesn't work on your network, use the IP address shown in the pairing window.
 - <a id="outside-your-home-network"></a>**Outside your home network:** install [Tailscale](https://tailscale.com) on both devices and use the PC's Tailscale address.
-- **Settings file:** `%APPDATA%\iWinClip\config.json` (`token`, `port`, `save_dir`, and `theme`: `"light"` or `"dark"` to override Windows). Restart iWinClip after editing it. Delete `token` to get a new one, then pair again.
+- **Settings file:** `%APPDATA%\iWinClip\config.json` (`port`, `save_dir`, `devices`, and `theme`: `"light"` or `"dark"` to override Windows). Restart iWinClip after editing it. To cut off a phone, disconnect it in the iWinClip window instead.
 - **Log:** `%APPDATA%\iWinClip\iwinclip.log`.
 - **Speed:** text and ordinary photos are instant. A full-size 24 MP HEIC photo takes ~3 s, because Windows decodes HEIC slowly.
 - **HEIC needs codecs:** the free *HEIF Image Extensions* and *HEVC Video Extensions* from the Microsoft Store (often preinstalled). Without them a HEIC photo arrives as a file instead of an image.
@@ -80,6 +80,8 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 It adds a firewall rule (one UAC prompt), starts at login, and prints the URL and token. `uninstall.ps1` removes it. Build the shortcut by hand with that URL and token, or put them in an `iWinClip.txt` file (`{"u":"<URL>","t":"<token>"}`) as described in [docs/shortcut.md](docs/shortcut.md).
+
+The script keeps one shared token for every phone and can't pair by QR code or disconnect a single phone. Don't run it together with the app: both use `config.json`, and the app moves that token into its list of phones.
 
 ## Building from source
 
@@ -98,11 +100,13 @@ The result is a single file: `windows\iWinClip\bin\Release\net48\iWinClip.exe`.
 | `POST /clip` | `X-Token` | text (UTF-8 or RTF), image or any file, up to 100 MB | sets the PC clipboard; replies with a short message for the notification, in the iPhone's language (`Accept-Language`). The Python server replies `ok: text`, `ok: image` or `ok: file <name>` |
 | `GET /clip` | `X-Token` | — | returns the PC clipboard: text, `image/png`, or the first copied file |
 | `GET /ping` | — | — | `iWinClip ok` |
+| `POST /pair/<code>` | one-time code from the QR | JSON `{"name": "<phone name>"}` | `{"v":2,"u":"<clip URL>","t":"<token for this phone>"}`; 403 if the code is used or older than 10 minutes. App only |
 
 ## Security
 
 - Traffic on your local network is **not encrypted** (plain HTTP). Anyone on the same network who can see it could read what you send. Use it on networks you trust, or through Tailscale, which encrypts traffic.
-- Without the token the server rejects every request. Anyone who sees the QR code gets the token: don't show it on stream.
+- Without a token the server rejects every request. The QR code has no token, only a one-time code that works once, for 10 minutes; still, don't show it on stream while it's valid.
+- Lost a phone? Disconnect it in the iWinClip window: its token stops working, the others keep theirs.
 
 ## Limitations
 

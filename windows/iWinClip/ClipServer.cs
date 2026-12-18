@@ -14,6 +14,7 @@ namespace IWinClip
     ///   POST /clip  body = text / image / file, header X-Token -> sets the PC clipboard
     ///   GET  /clip  header X-Token                            -> returns the PC clipboard
     ///   GET  /ping                                            -> "iWinClip ok"
+    ///   POST /pair/<one-time code>  body = {"name": phone name}    -> settings JSON with this phone's token
     /// </summary>
     sealed class ClipServer
     {
@@ -24,6 +25,8 @@ namespace IWinClip
         readonly Config cfg;
         readonly TcpListener listener;
         public event Action<string> Received;
+        /// <summary>A phone was paired: its name.</summary>
+        public event Action<string> Paired;
 
         public ClipServer(Config cfg)
         {
@@ -198,7 +201,7 @@ namespace IWinClip
         {
             string reason = r.Status switch
             {
-                200 => "OK", 400 => "Bad Request", 401 => "Unauthorized", 404 => "Not Found",
+                200 => "OK", 400 => "Bad Request", 401 => "Unauthorized", 403 => "Forbidden", 404 => "Not Found",
                 413 => "Payload Too Large", 431 => "Request Header Fields Too Large", _ => "Error",
             };
             var sb = new StringBuilder();
@@ -221,13 +224,16 @@ namespace IWinClip
         async Task<Response> Route(Request req)
         {
             if (req.Method == "GET" && req.Path == "/ping") return Response.Text(200, "iWinClip ok");
+            if (req.Method == "POST" && req.Path.StartsWith("/pair/")) return Pair(req);
             if (req.Path != "/clip") return Response.Text(404, "not found");
-            if (!TokenMatches(req.Header("X-Token")))
+            var device = cfg.FindByToken(req.Header("X-Token"));
+            if (device == null)
             {
                 Log.Warn($"rejected {req.Method} from {req.Client} (bad token)");
                 return Response.Text(401, Say(req, "Wrong token: scan the QR code on your PC again",
                                                    "Невірний токен: відскануй QR-код на ПК ще раз"));
             }
+            cfg.Touch(device);
             if (req.Method == "POST") return await Receive(req);
             if (req.Method == "GET") return await Send(req);
             return Response.Text(404, "not found");
@@ -244,13 +250,45 @@ namespace IWinClip
             return ukr ? uk : en;
         }
 
-        bool TokenMatches(string given)
+        /// <summary>
+        /// The pairing QR's shortcut calls this with the one-time code from the QR and the phone's name.
+        /// The reply is exactly what the shortcut saves as iWinClip.txt.
+        /// </summary>
+        Response Pair(Request req)
         {
-            var a = Encoding.UTF8.GetBytes(given ?? "");
-            var b = Encoding.UTF8.GetBytes(cfg.Token);
-            int diff = a.Length ^ b.Length;
-            for (int i = 0; i < Math.Min(a.Length, b.Length); i++) diff |= a[i] ^ b[i];
-            return diff == 0;
+            string code = Uri.UnescapeDataString(req.Path.Substring("/pair/".Length));
+            if (!cfg.TakePairCode(code))
+            {
+                Log.Warn($"rejected pairing from {req.Client} (old or used code)");
+                return Response.Text(403, Say(req, "This code has expired: open iWinClip on your PC and scan the new code",
+                                                   "Код застарів: відкрий iWinClip на ПК і відскануй новий код"));
+            }
+            string name = PhoneName(req.Body);
+            var dev = cfg.AddDevice(name);
+            Log.Info($"paired \"{name}\" from {req.Client}");
+            Paired?.Invoke(name);
+            return new Response { Body = Encoding.UTF8.GetBytes(cfg.SettingsJson(dev)), ContentType = "application/json; charset=utf-8" };
+        }
+
+        /// <summary>{"name": "..."} or plain text; recent iOS often says just "iPhone", so add the date.</summary>
+        static string PhoneName(byte[] body)
+        {
+            string text = "";
+            try { text = Encoding.UTF8.GetString(body).Trim(); } catch { }
+            if (text.StartsWith("{"))
+            {
+                try
+                {
+                    var m = new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<Dictionary<string, object>>(text);
+                    text = m != null && m.TryGetValue("name", out var n) && n != null ? n.ToString().Trim() : "";
+                }
+                catch { text = ""; }
+            }
+            text = new string(text.Where(ch => !char.IsControl(ch)).ToArray());
+            if (text.Length > 60) text = text.Substring(0, 60);
+            if (text.Length == 0) text = "iPhone";
+            if (Config.IsGenericName(text)) text += " · " + DateTime.Now.ToString("d MMM HH:mm", S.Culture);
+            return text;
         }
 
         async Task<Response> Receive(Request req)

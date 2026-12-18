@@ -18,6 +18,7 @@ namespace IWinClip
         public const string Photo = "M4,5.5 h16 a1,1 0 0 1 1,1 v11 a1,1 0 0 1 -1,1 h-16 a1,1 0 0 1 -1,-1 v-11 a1,1 0 0 1 1,-1 z M3.5,16 l5,-5 l4,4 l2.5,-2.5 l5,5 M15.5,8.5 a1.2,1.2 0 1 0 0.01,0";
         public const string Text = "M5.5,5.5 h13 M12,5.5 v13 M9,18.5 h6";
         public const string Copy = "M9,8.5 h9.5 a1,1 0 0 1 1,1 v9.5 a1,1 0 0 1 -1,1 h-9.5 a1,1 0 0 1 -1,-1 v-9.5 a1,1 0 0 1 1,-1 z M5.5,15.5 a1,1 0 0 1 -1,-1 v-9.5 a1,1 0 0 1 1,-1 h9.5 a1,1 0 0 1 1,1";
+        public const string Phone = "M8.5,3 h7 a2,2 0 0 1 2,2 v14 a2,2 0 0 1 -2,2 h-7 a2,2 0 0 1 -2,-2 v-14 a2,2 0 0 1 2,-2 z M10.5,18 h3";
         public const string Chevron = "M9.5,6 l6,6 l-6,6";
         public const string Close = "M7,7 l10,10 M17,7 l-10,10";
         public const string Book = "M4,5.5 a1,1 0 0 1 1,-1 h5 a2,2 0 0 1 2,2 v13 a2,2 0 0 0 -2,-2 h-5 a1,1 0 0 1 -1,-1 z M20,5.5 a1,1 0 0 0 -1,-1 h-5 a2,2 0 0 0 -2,2 v13 a2,2 0 0 1 2,-2 h5 a1,1 0 0 0 1,-1 z";

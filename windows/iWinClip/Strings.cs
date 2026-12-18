@@ -7,6 +7,7 @@ namespace IWinClip
     {
         public static readonly bool Uk = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "uk";
         static string T(string en, string uk) => Uk ? uk : en;
+        public static CultureInfo Culture => CultureInfo.CurrentUICulture;
 
         public static string GuideUrl => "https://github.com/mrgrdsky/iWinClip/blob/main/docs/" + (Uk ? "shortcut.uk.md" : "shortcut.md");
 
@@ -36,7 +37,24 @@ namespace IWinClip
         public static string Address => T("Address", "Адреса");
         public static string AddressIp => T("Address by IP", "Адреса за IP");
         public static string Token => T("Token · X-Token header", "Токен · заголовок X-Token");
+        public static string NewToken => T("Create a token", "Створити токен");
+        public static string ManualDevice => T("Manual setup", "Ручне налаштування");
         public static string Done => T("Done", "Готово");
+
+        // Phones
+        public static string Phones => T("iPhones", "iPhone");
+        public static string EarlierPhones => T("Connected earlier", "Під'єднані раніше");
+        public static string Disconnect => T("Disconnect", "Відключити");
+        public static string DisconnectHint => T("Disconnect this iPhone", "Відключити цей iPhone");
+        public static string LastUsed(System.DateTime? when)
+        {
+            if (when == null) return T("Not used yet", "Ще не використовувався");
+            var ago = System.DateTime.Now - when.Value;
+            if (ago.TotalMinutes < 1) return T("Used just now", "Щойно");
+            if (ago.TotalMinutes < 60) return T($"{(int)ago.TotalMinutes} min ago", $"{(int)ago.TotalMinutes} хв тому");
+            if (when.Value.Date == System.DateTime.Today) return T($"Today at {when:HH:mm}", $"Сьогодні о {when:HH:mm}");
+            return when.Value.ToString("d MMMM", Culture);
+        }
         public static string Copied => T("Copied", "Скопійовано");
 
         // Tray menu
@@ -51,6 +69,7 @@ namespace IWinClip
             "file" => T("File received", "Отримано файл"),
             _ => T("Text received", "Отримано текст"),
         };
+        public static string PhoneConnected => T("iPhone connected", "iPhone під'єднано");
         public static string PressCtrlV => T("Press Ctrl+V to paste", "Натисни Ctrl+V, щоб вставити");
     }
 }

@@ -86,6 +86,12 @@
                 </StackPanel>
             </Border>
 
+            <!-- Paired phones -->
+            <TextBlock x:Name="PhonesLabel" Style="{StaticResource Caption}" Margin="14,16,0,-4" Visibility="Collapsed"/>
+            <Border x:Name="PhonesCard" Style="{StaticResource Card}" Visibility="Collapsed">
+                <StackPanel x:Name="PhonesList"/>
+            </Border>
+
             <!-- Settings -->
             <Border Style="{StaticResource Card}">
                 <StackPanel>

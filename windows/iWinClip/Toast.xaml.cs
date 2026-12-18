@@ -25,12 +25,17 @@ namespace IWinClip
             };
         }
 
-        public void ShowFor(string kind)
+        public void ShowFor(string kind) =>
+            Show(kind == "image" ? Icons.Photo : kind == "file" ? Icons.Doc : Icons.Text, S.ReceivedTitle(kind), S.PressCtrlV);
+
+        public void ShowPaired(string phone) => Show(Icons.Phone, S.PhoneConnected, phone);
+
+        void Show(string icon, string title, string sub)
         {
             Theme.Apply(Resources, false);
-            KindIcon.Data = kind == "image" ? Icons.Photo : kind == "file" ? Icons.Doc : Icons.Text;
-            TitleText.Text = S.ReceivedTitle(kind);
-            SubText.Text = S.PressCtrlV;
+            KindIcon.Data = icon;
+            TitleText.Text = title;
+            SubText.Text = sub;
 
             if (!IsVisible) Show();
             UpdateLayout();

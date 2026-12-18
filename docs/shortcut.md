@@ -26,13 +26,16 @@ Then add these actions in order:
 
    *Inside If (this is the pairing, from the QR code):*
    1. **Get Dictionary from Input** → input *Shortcut Input*
-   2. **Get Dictionary Value** → **Value** for key `t`
-   3. **If** *Dictionary Value* → **does not have any value** → **Show Alert** `This isn't an iWinClip code` → **Stop This Shortcut** → **End If**
-   4. **Get Dictionary Value** → **Value** for key `u` (input: *Dictionary*)
-   5. **Show Alert**: `Connect to` *Dictionary Value*`?` with **Show Cancel Button** on. Tapping Cancel stops the shortcut.
-   6. **Save File** (the one with the document icon, not "Save … as" with a *Global* switch) → input *Shortcut Input*; tap **>**: **Ask Where to Save** off, Destination **Shortcuts**, Subpath `iWinClip.txt`, **Overwrite If File Exists** on. iOS saves text as `.txt`, so keep that extension.
-   7. **Show Notification** `iWinClip connected`
-   8. **Stop This Shortcut**
+   2. **Get Dictionary Value** → **Value** for key `p` → **Set Variable** `PairURL`
+   3. **If** *PairURL* → **does not have any value** → **Show Alert** `This isn't an iWinClip code` → **Stop This Shortcut** → **End If**
+   4. **Show Alert**: `Connect to` *PairURL*`?` with **Show Cancel Button** on. Tapping Cancel stops the shortcut.
+   5. **Get Device Details** → **Device Name**
+   6. **Get Contents of URL**: URL *PairURL*; **Method** `POST`; **Request Body** `JSON`, add a **Text** field: key `name`, value *Device Details*
+   7. **Get Dictionary from Input** → input *Contents of URL*; **Get Dictionary Value** → key `t`
+   8. **If** *Dictionary Value* → **does not have any value** → **Show Alert** → *Contents of URL* → **Stop This Shortcut** → **End If**. (The PC explains what went wrong, e.g. an expired code.)
+   9. **Save File** (the one with the document icon, not "Save … as" with a *Global* switch) → input *Contents of URL*; tap **>**: **Ask Where to Save** off, Destination **Shortcuts**, Subpath `iWinClip.txt`, **Overwrite If File Exists** on. iOS saves text as `.txt`, so keep that extension.
+   10. **Show Notification** `iWinClip connected`
+   11. **Stop This Shortcut**
 
    *Otherwise:* leave empty. **End If**.
 
@@ -45,7 +48,7 @@ Then add these actions in order:
 8. **Get Contents of URL**: URL *URL*; **Method** `POST`; **Headers** `X-Token` → *Token*; **Request Body** `File` → *Clipboard* (if the PC answers `empty`, this File field is blank)
 9. **Show Notification** → *Contents of URL*
 
-**Why the confirmation in step 1.5 matters:** anyone can make a QR code that runs a shortcut named iWinClip. Without the question, a stranger's code could quietly change the address, and your next Back Tap would send your clipboard to them.
+**Why the confirmation in step 1.4 matters:** anyone can make a QR code that runs a shortcut named iWinClip. Without the question, a stranger's code could quietly connect you to their PC, and your next Back Tap would send your clipboard to them.
 
 ## Shortcut 2: "iWinClipGet" (PC → iPhone, optional)
 
@@ -75,10 +78,18 @@ Long-press the shortcut → **Share** → **Copy iCloud Link**. Before sharing, 
 ## What's in the QR code
 
 ```
-shortcuts://run-shortcut?name=iWinClip&input=text&text={"v":1,"u":"http://my-pc.local:8765/clip","t":"..."}
+shortcuts://run-shortcut?name=iWinClip&input=text&text={"v":2,"p":"http://my-pc.local:8765/pair/<one-time code>"}
 ```
 
-(URL-encoded.) `u` is the PC's address by name, so it keeps working when the IP changes; `t` is the token.
+(URL-encoded.) There's no token in it: the shortcut sends the phone's name to `p`, and the PC answers with what goes into `iWinClip.txt`:
+
+```
+{"v":2,"u":"http://my-pc.local:8765/clip","t":"<this phone's token>"}
+```
+
+`u` is the PC's address by name, so it keeps working when the IP changes; `t` is a token for this phone only. The code in `p` works once, for 10 minutes. The window shows a new one after each connection.
+
+Each phone appears under **iPhones** in the iWinClip window, with when it was last used. Click **×** next to a phone, then **Disconnect**: its token stops working right away.
 
 ## If the camera doesn't offer to open the code
 
