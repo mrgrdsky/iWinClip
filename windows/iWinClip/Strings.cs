@@ -21,12 +21,12 @@ namespace IWinClip
         public static string SetupTitle => T("iWinClip: connect your iPhone", "iWinClip: під'єднання iPhone");
         public static string SetupHeading => T("Copy on iPhone, paste on this PC", "Копіюєш на iPhone, вставляєш на ПК");
         public static string SetupSteps => T(
-            "1.  Add the iWinClip shortcut on your iPhone (link in the README).\n\n" +
+            "1.  Set up the iWinClip shortcut on your iPhone (see the iWinClip README).\n\n" +
             "2.  Run it once and scan this QR code with the camera that opens.\n\n" +
             "3.  Settings → Accessibility → Touch → Back Tap → Double Tap → iWinClip.\n\n" +
             "Now copy something on the iPhone, tap the back twice and press Ctrl+V here.\n" +
             "iPhone and PC must be on the same Wi-Fi.",
-            "1.  Додай команду iWinClip на iPhone (посилання в README).\n\n" +
+            "1.  Налаштуй команду iWinClip на iPhone (див. README iWinClip).\n\n" +
             "2.  Запусти її раз і відскануй цей QR-код камерою, що відкриється.\n\n" +
             "3.  Параметри → Доступність → Дотик → Торкання ззаду → Подвійне торкання → iWinClip.\n\n" +
             "Тепер скопіюй щось на iPhone, двічі стукни по кришці й натисни тут Ctrl+V.\n" +

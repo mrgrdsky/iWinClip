@@ -38,7 +38,7 @@ iWinClip listens on your local network. An iPhone Shortcut reads the clipboard a
    - Windows may show "Windows protected your PC" because the app isn't signed: click **More info → Run anyway**.
    - If Windows asks whether to allow network access, allow it on **private** networks.
    - A window with a QR code opens, and iWinClip appears next to the clock. It starts with Windows from now on (you can turn that off in its menu).
-2. **iPhone:** add the iWinClip shortcut, run it once, and scan the QR code. To build the shortcut yourself, follow [docs/shortcut.md](docs/shortcut.md).
+2. **iPhone:** build the iWinClip shortcut by following [docs/shortcut.md](docs/shortcut.md) (about 10 actions, once), run it, and scan the QR code. A ready-made shortcut you can add with one tap is coming.
 3. **One tap:** Settings → Accessibility → Touch → **Back Tap** → Double Tap → **iWinClip**.
 
 Copy something on the iPhone, tap the back twice, press Ctrl+V on the PC.
@@ -63,7 +63,7 @@ Click the iWinClip icon next to the clock:
 - **Log:** `%APPDATA%\iWinClip\iwinclip.log`.
 - **Speed:** text and ordinary photos are instant. A full-size 24 MP HEIC photo takes ~3 s, because Windows decodes HEIC slowly.
 - **HEIC needs codecs:** the free *HEIF Image Extensions* and *HEVC Video Extensions* from the Microsoft Store (often preinstalled). Without them a HEIC photo arrives as a file instead of an image.
-- **Uninstall:** Quit from the menu, delete `iWinClip.exe` and `%APPDATA%\iWinClip`.
+- **Uninstall:** in the menu, turn off **Start with Windows**, then **Quit**. Delete `iWinClip.exe` and `%APPDATA%\iWinClip`.
 
 ## Python script version
 
