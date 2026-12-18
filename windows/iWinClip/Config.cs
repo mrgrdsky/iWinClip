@@ -1,0 +1,112 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
+using System.Security.Cryptography;
+using System.Web.Script.Serialization;
+
+namespace IWinClip
+{
+    /// <summary>%APPDATA%\iWinClip\config.json: same format as the Python script version.</summary>
+    sealed class Config
+    {
+        public static readonly string DataDir =
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "iWinClip");
+        public static readonly string ConfigPath = Path.Combine(DataDir, "config.json");
+
+        public string Token;
+        public int Port = 8765;
+        public string SaveDir;
+        public bool IsNew;
+
+        public static Config Load()
+        {
+            Directory.CreateDirectory(DataDir);
+            var cfg = new Config();
+            var json = new JavaScriptSerializer();
+            Dictionary<string, object> raw = null;
+            if (File.Exists(ConfigPath))
+            {
+                try { raw = json.Deserialize<Dictionary<string, object>>(File.ReadAllText(ConfigPath)); }
+                catch (Exception e) { Log.Error("config.json is invalid, keeping it and using defaults", e); }
+            }
+            else cfg.IsNew = true;
+
+            raw ??= new Dictionary<string, object>();
+            bool changed = false;
+            if (raw.TryGetValue("token", out var t) && t is string ts && ts.Length > 0) cfg.Token = ts;
+            else { cfg.Token = NewToken(); raw["token"] = cfg.Token; changed = true; }
+            if (raw.TryGetValue("port", out var p) && p is int pi && pi > 0) cfg.Port = pi;
+            else { raw["port"] = cfg.Port; changed = true; }
+            if (raw.TryGetValue("save_dir", out var d) && d is string ds && ds.Length > 0) cfg.SaveDir = ds;
+
+            if (changed) File.WriteAllText(ConfigPath, json.Serialize(raw));
+            return cfg;
+        }
+
+        static string NewToken()
+        {
+            var bytes = new byte[16];
+            using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(bytes);
+            return Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        }
+
+        public string FilesDir
+        {
+            get
+            {
+                string dir = SaveDir ?? Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "iWinClip");
+                Directory.CreateDirectory(dir);
+                return dir;
+            }
+        }
+
+        public string HostUrl => $"http://{Dns.GetHostName().ToLowerInvariant()}.local:{Port}/clip";
+        public string IpUrl => $"http://{LocalIp()}:{Port}/clip";
+
+        /// <summary>What the QR code carries; the iPhone Shortcut saves it.</summary>
+        public string PairingJson =>
+            new JavaScriptSerializer().Serialize(new Dictionary<string, object>
+            {
+                ["v"] = 1, ["url"] = HostUrl, ["ip"] = IpUrl, ["token"] = Token,
+            });
+
+        static string LocalIp()
+        {
+            try
+            {
+                using var s = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+                s.Connect("10.255.255.255", 1); // no packet is sent; picks the LAN interface
+                return ((IPEndPoint)s.LocalEndPoint).Address.ToString();
+            }
+            catch { return "127.0.0.1"; }
+        }
+    }
+
+    static class Log
+    {
+        public static readonly string LogPath = Path.Combine(Config.DataDir, "iwinclip.log");
+        static readonly object Gate = new object();
+
+        public static void Info(string msg) => Write("INFO", msg);
+        public static void Warn(string msg) => Write("WARNING", msg);
+        public static void Error(string msg, Exception e = null) => Write("ERROR", e == null ? msg : $"{msg}: {e}");
+
+        static void Write(string level, string msg)
+        {
+            try
+            {
+                lock (Gate)
+                {
+                    Directory.CreateDirectory(Config.DataDir);
+                    var fi = new FileInfo(LogPath);
+                    if (fi.Exists && fi.Length > 2_000_000) fi.Delete(); // keep it small
+                    File.AppendAllText(LogPath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {level} {msg}{Environment.NewLine}");
+                }
+            }
+            catch { }
+        }
+    }
+}

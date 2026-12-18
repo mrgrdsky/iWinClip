@@ -2,3 +2,7 @@
 config.json
 *.log
 __pycache__/
+bin/
+obj/
+*.user
+.vs/

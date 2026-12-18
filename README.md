@@ -4,24 +4,23 @@
 
 [Українською](README.uk.md)
 
-- No app to install on the iPhone: it uses the built-in **Shortcuts** app.
-- No dependencies on Windows: one Python file, standard library only.
 - **Text, images and files.** Photos (including HEIC), screenshots and pictures paste as images. Videos, PDFs and other files are saved to `Downloads\iWinClip` and pasted as files.
-- Works both ways: PC → iPhone too.
+- **Works both ways:** PC → iPhone too.
+- **Nothing to install on the iPhone:** it uses the built-in **Shortcuts** app.
+- **One small app on Windows** (about 230 KB), no installer, no runtime to download. Lives next to the clock.
+- **Pair by QR code:** no typing addresses or passwords.
 - Any language and emoji. Rich text from iOS is converted to plain text automatically.
 
 ## How it works
 
 ```
 iPhone                          Windows PC
-Copy text                       server.py (runs in background)
-Back Tap → Shortcut  ──HTTP──▶  puts text on the clipboard
+Copy something                  iWinClip (next to the clock)
+Back Tap → Shortcut  ──Wi-Fi──▶ puts it on the clipboard
                                 Ctrl+V ✔
 ```
 
-A tiny HTTP server on your PC listens on your local network. An iPhone Shortcut reads the clipboard and sends it to the server, which puts it on the Windows clipboard. Requests need a secret token.
-
-What you get on the PC after Ctrl+V:
+iWinClip listens on your local network. An iPhone Shortcut reads the clipboard and sends it to the PC, which puts it on the Windows clipboard. Requests need a secret token that you get by scanning the QR code.
 
 | You copied on iPhone | On the PC clipboard |
 |---|---|
@@ -31,71 +30,60 @@ What you get on the PC after Ctrl+V:
 
 > **Why not fully automatic like on a Mac?** iOS doesn't let any third-party app read the clipboard in the background. One tap (Back Tap, the Action button or a widget) is the closest you can get.
 
-## Requirements
+## Setup
 
-- Windows 10/11
-- [Python 3.8+](https://www.python.org/downloads/) (`python` and `pythonw` on PATH)
-- iPhone and PC on the same Wi-Fi network (or see [Tailscale](#outside-your-home-network))
+**You need:** Windows 10 or 11, and the iPhone and PC on the same Wi-Fi.
 
-## 1. Install on Windows
+1. **Windows:** download `iWinClip.exe` from [Releases](../../releases) and run it.
+   - Windows may show "Windows protected your PC" because the app isn't signed: click **More info → Run anyway**.
+   - If Windows asks whether to allow network access, allow it on **private** networks.
+   - A window with a QR code opens, and iWinClip appears next to the clock. It starts with Windows from now on (you can turn that off in its menu).
+2. **iPhone:** add the iWinClip shortcut, run it once, and scan the QR code. To build the shortcut yourself, follow [docs/shortcut.md](docs/shortcut.md).
+3. **One tap:** Settings → Accessibility → Touch → **Back Tap** → Double Tap → **iWinClip**.
 
-Download or clone this repo, then in PowerShell:
+Copy something on the iPhone, tap the back twice, press Ctrl+V on the PC.
+
+If the network is marked **Public** in Windows, the iPhone can't connect. Switch it to Private: Settings → Network & Internet → Wi-Fi → your network → Network profile type → Private.
+
+## The tray menu
+
+Click the iWinClip icon next to the clock:
+
+- **Connect iPhone (QR code)**: the pairing window, with the address and token for manual setup.
+- **Open received files**: `Downloads\iWinClip`.
+- **Start with Windows**: on by default.
+- **Open log**, **Quit**.
+
+## Tips
+
+- **Check the connection:** open `http://<your-pc-name>.local:8765/ping` in Safari on the iPhone. You should see `iWinClip ok`.
+- **The PC name, not the IP:** the QR code uses `<your-pc-name>.local`, which keeps working when the IP changes. If it doesn't work on your network, use the IP address shown in the pairing window.
+- <a id="outside-your-home-network"></a>**Outside your home network:** install [Tailscale](https://tailscale.com) on both devices and use the PC's Tailscale address.
+- **Settings file:** `%APPDATA%\iWinClip\config.json` (`token`, `port`, `save_dir`). Restart iWinClip after editing it. Delete `token` to get a new one, then pair again.
+- **Log:** `%APPDATA%\iWinClip\iwinclip.log`.
+- **Speed:** text and ordinary photos are instant. A full-size 24 MP HEIC photo takes ~3 s, because Windows decodes HEIC slowly.
+- **HEIC needs codecs:** the free *HEIF Image Extensions* and *HEVC Video Extensions* from the Microsoft Store (often preinstalled). Without them a HEIC photo arrives as a file instead of an image.
+- **Uninstall:** Quit from the menu, delete `iWinClip.exe` and `%APPDATA%\iWinClip`.
+
+## Python script version
+
+Prefer a script to an app? [`server.py`](server.py) does the same with Python's standard library only (no tray, no QR code). Set it up with:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-The installer:
-- creates `config.json` with a random secret token;
-- adds a firewall rule for TCP port 8765 on **private** networks (you'll see one UAC prompt);
-- starts the server at login (a shortcut in your Startup folder, no console window);
-- starts the server now and prints the **URL** and **token** for the iPhone.
+It adds a firewall rule (one UAC prompt), starts at login, and prints the URL and token. `uninstall.ps1` removes it. Build the shortcut by hand with that URL and token, or put them in an `iWinClip.json` file as described in [docs/shortcut.md](docs/shortcut.md).
 
-If it warns that your network is **Public**, switch it to Private: Settings → Network & Internet → Wi-Fi → your network → Network profile type → Private.
+## Building from source
 
-Check it from the iPhone: open `http://<your-pc-name>.local:8765/ping` in Safari. You should see `iWinClip ok`.
+Needs the [.NET SDK](https://dotnet.microsoft.com/download) (any recent version). The app targets .NET Framework 4.8, which is built into Windows 10/11.
 
-## 2. iPhone Shortcut: "To PC"
+```powershell
+dotnet build windows\iWinClip -c Release
+```
 
-Open **Shortcuts** → **+** → add these actions:
-
-1. **Get Clipboard**
-2. **Get Contents of URL**
-   - URL: the one the installer printed, e.g. `http://my-pc.local:8765/clip`
-   - Tap **>** to expand:
-   - **Method**: `POST`
-   - **Headers**: add `X-Token` → your token
-   - **Request Body**: `File` → pick the **Clipboard** variable
-3. *(optional)* **Show Notification** with the **Contents of URL** variable: the server answers `ok: text`, `ok: image` or `ok: file <name>`.
-
-The same shortcut sends text, images and files: nothing extra to set up.
-
-## 3. Run it with one tap
-
-**Back Tap:** Settings → Accessibility → Touch → Back Tap → Double Tap → your shortcut.
-
-Other options: the Action button (iPhone 15 Pro and newer), a Shortcuts widget on the Home Screen, or Control Center.
-
-## 4. Optional: PC → iPhone
-
-Make a second shortcut, "From PC":
-
-1. **Get Contents of URL**: same URL, **Method** `GET`, **Headers** `X-Token` → your token
-2. **Copy to Clipboard**
-
-Put it on Back Tap → Triple Tap. It brings over text, an image, or a file copied in Explorer (the first one, if you copied several).
-
-## Tips
-
-- **Use the PC name, not the IP.** `http://<your-pc-name>.local:8765/clip` keeps working when the IP changes. Windows announces its name on the network via mDNS. If it doesn't resolve on your network, use the IP address the installer printed.
-- <a id="outside-your-home-network"></a>**Outside your home network:** install [Tailscale](https://tailscale.com) on both devices and use the PC's Tailscale address in the URL.
-- **Log:** `iwinclip.log` next to `server.py`.
-- **New token:** delete `token` from `config.json` and run `install.ps1` again.
-- **Port:** change `port` in `config.json`, then run `install.ps1` again.
-- **Where files go:** set `"save_dir": "D:\\Somewhere"` in `config.json` (default `Downloads\iWinClip`), then restart the server (run `install.ps1` again).
-- **Speed:** text is instant, a typical photo takes about a second. A full-size 24 MP HEIC photo takes ~6 s because Windows decodes HEIC slowly.
-- **HEIC needs codecs:** the free *HEIF Image Extensions* and *HEVC Video Extensions* from the Microsoft Store (often preinstalled). Without them a HEIC photo arrives as a file instead of an image.
-- **Uninstall:** `powershell -ExecutionPolicy Bypass -File .\uninstall.ps1`
+The result is a single file: `windows\iWinClip\bin\Release\net48\iWinClip.exe`.
 
 ## API
 
@@ -108,8 +96,7 @@ Put it on Back Tap → Triple Tap. It brings over text, an image, or a file copi
 ## Security
 
 - Traffic on your local network is **not encrypted** (plain HTTP). Anyone on the same network who can see it could read what you send. Use it on networks you trust, or through Tailscale, which encrypts traffic.
-- Without the token the server rejects every request.
-- The firewall rule only opens the port on private networks.
+- Without the token the server rejects every request. Anyone who sees the QR code gets the token: don't show it on stream.
 
 ## Limitations
 
@@ -118,4 +105,4 @@ Put it on Back Tap → Triple Tap. It brings over text, an image, or a file copi
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Uses [QRCoder](https://github.com/codebude/QRCoder) (MIT).
