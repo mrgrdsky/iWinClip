@@ -225,11 +225,23 @@ namespace IWinClip
             if (!TokenMatches(req.Header("X-Token")))
             {
                 Log.Warn($"rejected {req.Method} from {req.Client} (bad token)");
-                return Response.Text(401, "bad token");
+                return Response.Text(401, Say(req, "Wrong token: scan the QR code on your PC again",
+                                                   "Невірний токен: відскануй QR-код на ПК ще раз"));
             }
             if (req.Method == "POST") return await Receive(req);
             if (req.Method == "GET") return await Send(req);
             return Response.Text(404, "not found");
+        }
+
+        /// <summary>
+        /// Message shown on the iPhone: in the phone's language (Accept-Language from Shortcuts),
+        /// falling back to the PC's.
+        /// </summary>
+        static string Say(Request req, string en, string uk)
+        {
+            string lang = req.Header("Accept-Language").Trim().ToLowerInvariant();
+            bool ukr = lang.Length > 0 ? lang.StartsWith("uk") : S.Uk;
+            return ukr ? uk : en;
         }
 
         bool TokenMatches(string given)
@@ -244,7 +256,7 @@ namespace IWinClip
         async Task<Response> Receive(Request req)
         {
             byte[] data = req.Body;
-            if (data.Length == 0) return Response.Text(400, "empty");
+            if (data.Length == 0) return Response.Text(400, Say(req, "The clipboard is empty", "Буфер обміну порожній"));
             var (kind, ext) = Sniff(data, req.Header("Content-Type"));
 
             if (kind == "text")
@@ -254,7 +266,7 @@ namespace IWinClip
                 NativeClipboard.SetText(text);
                 Log.Info($"set text from {req.Client} ({text.Length} chars)");
                 Received?.Invoke("text");
-                return Response.Text(200, "ok: text");
+                return Response.Text(200, Say(req, "Text copied to PC", "Текст скопійовано на ПК"));
             }
 
             if (kind == "image")
@@ -267,7 +279,7 @@ namespace IWinClip
                     NativeClipboard.SetFormats(formats);
                     Log.Info($"set image from {req.Client} ({ext}, {data.Length} bytes)");
                     Received?.Invoke("image");
-                    return Response.Text(200, "ok: image");
+                    return Response.Text(200, Say(req, "Image copied to PC", "Зображення скопійовано на ПК"));
                 }
                 catch (Exception e) when (!(e is IOException))
                 {
@@ -280,7 +292,8 @@ namespace IWinClip
             NativeClipboard.SetFiles(new[] { path });
             Log.Info($"saved file from {req.Client}: {path} ({data.Length} bytes)");
             Received?.Invoke("file");
-            return Response.Text(200, "ok: file " + Path.GetFileName(path));
+            string name = Path.GetFileName(path);
+            return Response.Text(200, Say(req, "File copied to PC: " + name, "Файл скопійовано на ПК: " + name));
         }
 
         async Task<Response> Send(Request req)
@@ -310,7 +323,8 @@ namespace IWinClip
                     string file = NativeClipboard.GetFiles().FirstOrDefault(File.Exists); // Shortcuts takes one file
                     if (file != null)
                     {
-                        if (new FileInfo(file).Length > MaxBody) return Response.Text(413, "file too large");
+                        if (new FileInfo(file).Length > MaxBody)
+                            return Response.Text(413, Say(req, "The file is too large (over 100 MB)", "Файл завеликий (понад 100 МБ)"));
                         Log.Info($"sent file to {req.Client}: {file}");
                         return new Response
                         {

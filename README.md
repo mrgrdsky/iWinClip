@@ -95,7 +95,7 @@ The result is a single file: `windows\iWinClip\bin\Release\net48\iWinClip.exe`.
 
 | Request | Header | Body | Result |
 |---|---|---|---|
-| `POST /clip` | `X-Token` | text (UTF-8 or RTF), image or any file, up to 100 MB | sets the PC clipboard; replies `ok: text`, `ok: image` or `ok: file <name>` |
+| `POST /clip` | `X-Token` | text (UTF-8 or RTF), image or any file, up to 100 MB | sets the PC clipboard; replies with a short message for the notification, in the iPhone's language (`Accept-Language`). The Python server replies `ok: text`, `ok: image` or `ok: file <name>` |
 | `GET /clip` | `X-Token` | — | returns the PC clipboard: text, `image/png`, or the first copied file |
 | `GET /ping` | — | — | `iWinClip ok` |
 
